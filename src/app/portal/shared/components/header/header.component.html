@@ -1,0 +1,14 @@
+<header class="header">
+    <span class="date">{{ date | date:'d MMMM y' }}</span>
+
+    <div class="dropdown" vkrDropdown>
+        <div class="user-chip">
+            <div class="avatar">{{ user.fio | initials }}</div>
+            <span>{{ user.fio }}</span>
+        </div>
+        <ul class="dropdown-menu">
+            <li><a routerLink="/portal/profile">{{ 'header.profile' | t }}</a></li>
+            <li><a href="#" (click)="onLogout(); $event.preventDefault()">{{ 'header.logout' | t }}</a></li>
+        </ul>
+    </div>
+</header>

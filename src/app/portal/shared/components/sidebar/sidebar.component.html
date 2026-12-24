@@ -1,0 +1,16 @@
+<aside class="sidebar">
+    <div class="logo">
+        <a class="logo-link" routerLink="/portal/about">Campus<span>.</span></a>
+    </div>
+    <ul>
+        <li routerLinkActive="active"><a routerLink="/portal/dashboard">{{ 'nav.dashboard' | t }}</a></li>
+        <li routerLinkActive="active"><a routerLink="/portal/schedule">{{ 'nav.schedule' | t }}</a></li>
+        <li routerLinkActive="active"><a routerLink="/portal/grades">{{ 'nav.grades' | t }}</a></li>
+        <li routerLinkActive="active"><a routerLink="/portal/profile">{{ 'nav.profile' | t }}</a></li>
+
+        <ng-container *vkrRole="'admin'">
+            <li class="section">{{ 'nav.admin_section' | t }}</li>
+            <li routerLinkActive="active"><a routerLink="/portal/admin">{{ 'nav.admin' | t }}</a></li>
+        </ng-container>
+    </ul>
+</aside>

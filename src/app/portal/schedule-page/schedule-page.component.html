@@ -1,0 +1,31 @@
+<div class="page-head">
+    <div>
+        <h2 class="page-title">{{ 'schedule.title' | t }}</h2>
+        <div class="page-subtitle">{{ 'schedule.subtitle' | t }}</div>
+    </div>
+</div>
+
+<vkr-alert [message]="message()"></vkr-alert>
+
+<div class="card">
+    <table>
+        <thead>
+        <tr>
+            <th>{{ 'schedule.day' | t }}</th>
+            <th>{{ 'schedule.time' | t }}</th>
+            <th>{{ 'schedule.subject' | t }}</th>
+            <th>{{ 'schedule.room' | t }}</th>
+        </tr>
+        </thead>
+        <tbody>
+            @for (s of schedule(); track s.id) {
+                <tr>
+                    <td>{{ s.dayOfWeek | dayShort }}</td>
+                    <td>{{ s.time }}</td>
+                    <td>{{ subjectName(s.subjectId) }}</td>
+                    <td>{{ s.room }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

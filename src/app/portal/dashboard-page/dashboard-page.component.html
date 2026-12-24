@@ -1,0 +1,73 @@
+<div class="page-head">
+    <div>
+        <h2 class="page-title">{{ 'dashboard.hi' | t }}, {{ user.fio }}!</h2>
+        <div class="page-subtitle">{{ 'dashboard.subtitle' | t }}</div>
+    </div>
+</div>
+
+<vkr-alert [message]="message()"></vkr-alert>
+
+<div class="grid-3">
+    <div class="stat">
+        <div class="stat-label">{{ 'dashboard.avg' | t }}</div>
+        <div class="stat-value">{{ average() | number:'1.1-2' }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">{{ 'dashboard.count' | t }}</div>
+        <div class="stat-value">{{ myGrades().length }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">{{ 'dashboard.today' | t }}</div>
+        <div class="stat-value">{{ todaySchedule().length }}</div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <div class="card">
+        <h3>{{ 'dashboard.today_title' | t }}</h3>
+        @if (todaySchedule().length) {
+            <table>
+                <thead>
+                <tr>
+                    <th>{{ 'dashboard.time' | t }}</th>
+                    <th>{{ 'dashboard.subject' | t }}</th>
+                    <th>{{ 'dashboard.room' | t }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                    @for (s of todaySchedule(); track s.id) {
+                        <tr>
+                            <td>{{ s.time }}</td>
+                            <td>{{ subjectName(s.subjectId) }}</td>
+                            <td>{{ s.room }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        } @else {
+            <div class="muted">{{ 'dashboard.today_empty' | t }}</div>
+        }
+    </div>
+
+    <div class="card">
+        <h3>{{ 'dashboard.last_grades' | t }}</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'dashboard.subject' | t }}</th>
+                <th>{{ 'dashboard.grade' | t }}</th>
+                <th>{{ 'dashboard.date' | t }}</th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (g of myGrades().slice(0, 5); track g.id) {
+                    <tr>
+                        <td>{{ subjectName(g.subjectId) }}</td>
+                        <td><span [class]="'badge ' + (g.value | gradeClass)">{{ g.value }}</span></td>
+                        <td>{{ g.date | date:'dd.MM.yyyy' }}</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,34 @@
+<div class="settings-fab">
+    @if (isOpen) {
+        <div class="settings-panel">
+            <div class="settings-group">
+                <div class="settings-label">{{ 'settings.theme' | t }}</div>
+                <div class="settings-options">
+                    <button [class.active]="theme === 'light'" (click)="setTheme('light')">{{ 'settings.theme_light' | t }}</button>
+                    <button [class.active]="theme === 'dark'" (click)="setTheme('dark')">{{ 'settings.theme_dark' | t }}</button>
+                    <button [class.active]="theme === 'auto'" (click)="setTheme('auto')">{{ 'settings.theme_auto' | t }}</button>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <div class="settings-label">{{ 'settings.lang' | t }}</div>
+                <div class="settings-options">
+                    <button [class.active]="lang === 'ru'" (click)="chooseLang('ru')">RU</button>
+                    <button [class.active]="lang === 'en'" (click)="chooseLang('en')">EN</button>
+                </div>
+
+                @if (pendingLang) {
+                    <div class="settings-confirm">
+                        <div class="settings-confirm-text">{{ 'settings.confirm_lang' | t }}</div>
+                        <div class="settings-confirm-actions">
+                            <button class="btn btn-small" (click)="confirmLang()">{{ 'settings.confirm' | t }}</button>
+                            <button class="btn btn-secondary btn-small" (click)="cancelLang()">{{ 'settings.cancel' | t }}</button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <button class="settings-btn" (click)="toggle()" title="Настройки">⚙</button>
+</div>

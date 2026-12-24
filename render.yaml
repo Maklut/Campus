@@ -1,0 +1,23 @@
+services:
+  # 1. json-server (бэкенд)
+  - type: web
+    name: campus-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npx json-server --watch db.json --port $PORT --host 0.0.0.0 --cors
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+
+  # 2. Angular (фронтенд) — статический сайт
+  - type: web
+    name: campus-frontend
+    runtime: static
+    plan: free
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist/Campus/browser
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

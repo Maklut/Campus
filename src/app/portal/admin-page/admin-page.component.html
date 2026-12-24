@@ -1,0 +1,317 @@
+<div class="page-head">
+    <div>
+        <h2 class="page-title">{{ 'admin.title' | t }}</h2>
+        <div class="page-subtitle">{{ 'admin.subtitle' | t }}</div>
+    </div>
+</div>
+
+<vkr-alert [message]="message()"></vkr-alert>
+
+<div class="admin-tabs">
+    <button [class.active]="tab === 'users'" (click)="tab = 'users'">
+        {{ 'admin.users' | t }} ({{ users().length }})
+    </button>
+    <button [class.active]="tab === 'sessions'" (click)="tab = 'sessions'">
+        {{ 'admin.sessions' | t }} ({{ sessions().length }})
+    </button>
+    <button [class.active]="tab === 'schedule'" (click)="tab = 'schedule'">
+        {{ 'admin.schedule' | t }} ({{ schedule().length }})
+    </button>
+    <button [class.active]="tab === 'grades'" (click)="tab = 'grades'">
+        {{ 'admin.grades' | t }} ({{ grades().length }})
+    </button>
+    <button [class.active]="tab === 'subjects'" (click)="tab = 'subjects'">
+        {{ 'admin.subjects' | t }} ({{ subjects().length }})
+    </button>
+</div>
+
+@if (tab === 'users') {
+    <input class="search-input" type="text"
+           placeholder="{{ 'admin.search_users' | t }}"
+           [value]="search()"
+           (input)="search.set($any($event.target).value)">
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'admin.id' | t }}</th>
+                <th>{{ 'admin.fio' | t }}</th>
+                <th>{{ 'admin.group' | t }}</th>
+                <th>{{ 'admin.email' | t }}</th>
+                <th>{{ 'admin.role' | t }}</th>
+                <th>{{ 'admin.reg' | t }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (u of filteredUsers(); track u.id) {
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td>{{ u.fio }}</td>
+                        <td>{{ u.group }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span [class]="'badge role-' + u.role">{{ 'roles.' + u.role | t }}</span></td>
+                        <td>{{ u.createdAt | date:'dd.MM.yyyy HH:mm' }}</td>
+                        <td>
+                            @if (u.role !== 'admin') {
+                                <button class="btn btn-danger btn-small" (click)="deleteUser(u.id!)">{{ 'admin.delete' | t }}</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (tab === 'sessions') {
+    <div class="card">
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'admin.id' | t }}</th>
+                <th>{{ 'admin.fio' | t }}</th>
+                <th>{{ 'admin.email' | t }}</th>
+                <th>{{ 'admin.login_at' | t }}</th>
+                <th>{{ 'admin.browser' | t }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (s of sessions(); track s.id) {
+                    <tr>
+                        <td>{{ s.id }}</td>
+                        <td>{{ s.fio }}</td>
+                        <td>{{ s.email }}</td>
+                        <td>{{ s.loginAt | date:'dd.MM.yyyy HH:mm:ss' }}</td>
+                        <td>{{ s.userAgent }}</td>
+                        <td>
+                            <button class="btn btn-danger btn-small" (click)="deleteSession(s.id!)">{{ 'admin.delete' | t }}</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (tab === 'schedule') {
+    <div class="card">
+        <h3>{{ editingScheduleId !== null ? ('admin.edit_schedule' | t) : ('admin.new_schedule' | t) }}</h3>
+        <form [formGroup]="scheduleForm" (ngSubmit)="submitSchedule()">
+            <div class="grid-3">
+                <div class="field">
+                    <label>{{ 'admin.group' | t }}</label>
+                    <select formControlName="groupId">
+                        <option value="" disabled>{{ 'admin.group' | t }}</option>
+                        @for (g of groups(); track g.id) {
+                            <option [value]="g.id">{{ g.name }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.subject' | t }}</label>
+                    <select formControlName="subjectId">
+                        <option value="" disabled>{{ 'admin.subject' | t }}</option>
+                        @for (s of subjects(); track s.id) {
+                            <option [value]="s.id">{{ s.name }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.day' | t }}</label>
+                    <select formControlName="dayOfWeek">
+                        <option [value]="'Понедельник'">{{ 'days.full_mon' | t }}</option>
+                        <option [value]="'Вторник'">{{ 'days.full_tue' | t }}</option>
+                        <option [value]="'Среда'">{{ 'days.full_wed' | t }}</option>
+                        <option [value]="'Четверг'">{{ 'days.full_thu' | t }}</option>
+                        <option [value]="'Пятница'">{{ 'days.full_fri' | t }}</option>
+                        <option [value]="'Суббота'">{{ 'days.full_sat' | t }}</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.time' | t }}</label>
+                    <input type="text" formControlName="time" placeholder="09:00 - 10:30">
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.room' | t }}</label>
+                    <input type="text" formControlName="room" placeholder="101">
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn" [disabled]="scheduleForm.invalid">
+                    {{ editingScheduleId !== null ? ('admin.save' | t) : ('admin.add_schedule' | t) }}
+                </button>
+                @if (editingScheduleId !== null) {
+                    <button type="button" class="btn btn-secondary" (click)="cancelScheduleEdit()">{{ 'admin.cancel' | t }}</button>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>{{ 'admin.all_schedule' | t }}</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'admin.id' | t }}</th>
+                <th>{{ 'admin.group' | t }}</th>
+                <th>{{ 'admin.day' | t }}</th>
+                <th>{{ 'admin.time' | t }}</th>
+                <th>{{ 'admin.subject' | t }}</th>
+                <th>{{ 'admin.room' | t }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (s of schedule(); track s.id) {
+                    <tr [class.editing]="editingScheduleId === s.id">
+                        <td>{{ s.id }}</td>
+                        <td>{{ groupName(s.groupId) }}</td>
+                        <td>{{ s.dayOfWeek | dayShort }}</td>
+                        <td>{{ s.time }}</td>
+                        <td>{{ subjectName(s.subjectId) }}</td>
+                        <td>{{ s.room }}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-small" (click)="editSchedule(s)">{{ 'admin.edit' | t }}</button>
+                            <button class="btn btn-danger btn-small" (click)="deleteSchedule(s.id!)">{{ 'admin.delete' | t }}</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (tab === 'grades') {
+    <div class="card">
+        <h3>{{ 'admin.new_grade' | t }}</h3>
+        <form [formGroup]="gradeForm" (ngSubmit)="addGrade()">
+            <div class="grid-2">
+                <div class="field">
+                    <label>{{ 'admin.student' | t }}</label>
+                    <select formControlName="studentId">
+                        <option value="" disabled>{{ 'admin.student' | t }}</option>
+                        @for (u of students(); track u.id) {
+                            <option [value]="u.id">{{ u.fio }} ({{ u.group }})</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.subject' | t }}</label>
+                    <select formControlName="subjectId">
+                        <option value="" disabled>{{ 'admin.subject' | t }}</option>
+                        @for (s of subjects(); track s.id) {
+                            <option [value]="s.id">{{ s.name }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.grade' | t }}</label>
+                    <select formControlName="value">
+                        <option value="5">5</option>
+                        <option value="4">4</option>
+                        <option value="3">3</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+                <div class="field"
+                     [class.invalid]="gradeForm.get('date')?.invalid && gradeForm.get('date')?.touched">
+                    <label>{{ 'admin.date' | t }}</label>
+                    <input type="date" formControlName="date">
+                    @if (gradeForm.get('date')?.invalid && gradeForm.get('date')?.touched) {
+                        <span class="error">
+              @if (gradeForm.get('date')?.hasError('required')) { Дата обязательна }
+                            @if (gradeForm.get('date')?.hasError('futureDate')) { Нельзя выставить оценку на будущую дату }
+                            @if (gradeForm.get('date')?.hasError('dateInvalid')) { Некорректная дата }
+            </span>
+                    }
+                </div>
+            </div>
+            <button type="submit" class="btn" [disabled]="gradeForm.invalid">{{ 'admin.add_grade' | t }}</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>{{ 'admin.all_grades' | t }}</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'admin.id' | t }}</th>
+                <th>{{ 'admin.student' | t }}</th>
+                <th>{{ 'admin.subject' | t }}</th>
+                <th>{{ 'admin.grade' | t }}</th>
+                <th>{{ 'admin.date' | t }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (g of grades(); track g.id) {
+                    <tr>
+                        <td>{{ g.id }}</td>
+                        <td>{{ studentName(g.studentId) }}</td>
+                        <td>{{ subjectName(g.subjectId) }}</td>
+                        <td><span [class]="'badge ' + (g.value | gradeClass)">{{ g.value }}</span></td>
+                        <td>{{ g.date | date:'dd.MM.yyyy' }}</td>
+                        <td>
+                            <button class="btn btn-danger btn-small" (click)="deleteGrade(g.id!)">{{ 'admin.delete' | t }}</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (tab === 'subjects') {
+    <div class="card">
+        <h3>{{ editingSubjectId !== null ? ('admin.edit_subject' | t) : ('admin.new_subject' | t) }}</h3>
+        <form [formGroup]="subjectForm" (ngSubmit)="submitSubject()">
+            <div class="grid-2">
+                <div class="field">
+                    <label>{{ 'admin.name' | t }}</label>
+                    <input type="text" formControlName="name" placeholder="Web-технологии">
+                </div>
+                <div class="field">
+                    <label>{{ 'admin.teacher' | t }}</label>
+                    <input type="text" formControlName="teacher" placeholder="Иванов И.И.">
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+                <button type="submit" class="btn" [disabled]="subjectForm.invalid">
+                    {{ editingSubjectId !== null ? ('admin.save' | t) : ('admin.add_subject' | t) }}
+                </button>
+                @if (editingSubjectId !== null) {
+                    <button type="button" class="btn btn-secondary" (click)="cancelSubjectEdit()">{{ 'admin.cancel' | t }}</button>
+                }
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>{{ 'admin.all_subjects' | t }}</h3>
+        <table>
+            <thead>
+            <tr>
+                <th>{{ 'admin.id' | t }}</th>
+                <th>{{ 'admin.name' | t }}</th>
+                <th>{{ 'admin.teacher' | t }}</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                @for (s of subjects(); track s.id) {
+                    <tr [class.editing]="editingSubjectId === s.id">
+                        <td>{{ s.id }}</td>
+                        <td>{{ s.name }}</td>
+                        <td>{{ s.teacher }}</td>
+                        <td>
+                            <button class="btn btn-secondary btn-small" (click)="editSubject(s)">{{ 'admin.edit' | t }}</button>
+                            <button class="btn btn-danger btn-small" (click)="deleteSubject(s.id!)">{{ 'admin.delete' | t }}</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

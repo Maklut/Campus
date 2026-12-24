@@ -1,0 +1,21 @@
+<div class="page-head">
+    <div>
+        <h2 class="page-title">{{ 'profile.title' | t }}</h2>
+        <div class="page-subtitle">{{ 'profile.subtitle' | t }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <tbody>
+        <tr><th>{{ 'profile.fio' | t }}</th><td>{{ user.fio }}</td></tr>
+        <tr><th>{{ 'profile.group' | t }}</th><td>{{ user.group }}</td></tr>
+        <tr><th>{{ 'profile.email' | t }}</th><td>{{ user.email }}</td></tr>
+        <tr>
+            <th>{{ 'profile.role' | t }}</th>
+            <td><span [class]="'badge role-' + user.role">{{ 'roles.' + user.role | t }}</span></td>
+        </tr>
+        <tr><th>{{ 'profile.reg' | t }}</th><td>{{ user.createdAt | date:'dd.MM.yyyy' }}</td></tr>
+        </tbody>
+    </table>
+</div>

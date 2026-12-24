@@ -1,0 +1,27 @@
+<div class="page-head">
+    <div>
+        <h2 class="page-title">{{ 'grades.title' | t }}</h2>
+        <div class="page-subtitle">{{ 'grades.subtitle' | t }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+        <tr>
+            <th>{{ 'grades.subject' | t }}</th>
+            <th>{{ 'grades.grade' | t }}</th>
+            <th>{{ 'grades.date' | t }}</th>
+        </tr>
+        </thead>
+        <tbody>
+            @for (g of myGrades(); track g.id) {
+                <tr>
+                    <td>{{ subjectName(g.subjectId) }}</td>
+                    <td><span [class]="'badge ' + (g.value | gradeClass)">{{ g.value }}</span></td>
+                    <td>{{ g.date | date:'dd.MM.yyyy' }}</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
